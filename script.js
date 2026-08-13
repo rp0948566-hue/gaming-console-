@@ -47,3 +47,56 @@ prevBtn.addEventListener('click', () => {
 
     slider();
 });
+
+// Interactive Color Swatch Navigation
+document.querySelectorAll('.colors').forEach(colorContainer => {
+    const swatches = colorContainer.querySelectorAll('span');
+    swatches.forEach((swatch, targetIdx) => {
+        swatch.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (index !== targetIdx) {
+                // Calculate shortest rotation step
+                let diff = targetIdx - index;
+                indexSlider += diff;
+                index = targetIdx;
+                slider();
+            }
+        });
+    });
+});
+
+// Touch Swipe Gesture Support for Mobile Devices
+let touchStartX = 0;
+let touchStartY = 0;
+let touchEndX = 0;
+let touchEndY = 0;
+
+const carouselEl = document.querySelector('.carousel');
+
+carouselEl.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
+
+carouselEl.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    touchEndY = e.changedTouches[0].screenY;
+    handleSwipe();
+}, { passive: true });
+
+const handleSwipe = () => {
+    const swipeThreshold = 35;
+    const diffX = touchEndX - touchStartX;
+    const diffY = touchEndY - touchStartY;
+
+    // Ensure horizontal swipe is dominant over vertical scroll
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > swipeThreshold) {
+        if (diffX < 0) {
+            // Swipe Left -> Next item
+            nextBtn.click();
+        } else {
+            // Swipe Right -> Prev item
+            prevBtn.click();
+        }
+    }
+};
